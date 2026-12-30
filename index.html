@@ -96,6 +96,7 @@ main{position:relative;isolation:isolate;outline:none}
 #boot{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#58351e,#201111);font-size:17px;font-weight:780;z-index:12;letter-spacing:.1em}
 #boot i{display:block;width:176px;height:7px;background:#281710;outline:2px solid #aa7943;overflow:hidden;margin:20px auto}
 #boot i:before{display:block;content:'';width:100%;height:100%;background:#ffcb33;transform-origin:left center;animation:load 1.05s both}
+#boot{padding:7vmin;text-align:center;line-height:1.55}
 #boot>div{text-align:center}
 @keyframes load{from{transform:scaleX(.04)}to{transform:scaleX(.93)}}
 @keyframes pop{from{opacity:0;transform:scale(.88) translateY(9px)}to{opacity:1;transform:none}}
@@ -250,6 +251,11 @@ body{position:fixed;inset:0}
  #game[data-screen="home"] #tools .square{width:clamp(34px,9.3vw,44px);height:clamp(34px,9.3vw,44px)}
 }
 </style>
+<noscript><style>
+#boot>div{display:none}
+#boot noscript{display:block;max-width:22em;font-weight:600;letter-spacing:.025em}
+#boot noscript b{display:block;color:#ffcf56;font-size:1.3em;margin-bottom:.6em}
+</style></noscript>
 </head>
 <body>
 <main id="game" tabindex="0" data-screen="home" aria-label="翻滚吧胖猫，点击屏幕或按空格键起跳">
@@ -302,7 +308,7 @@ body{position:fixed;inset:0}
    <button id="copyLink" class="primary" aria-live="polite">复制试玩链接</button>
   </section>
  </div>
- <div id="boot"><div>胖猫准备中<i></i></div></div>
+ <div id="boot"><noscript><b>请用浏览器打开游戏</b>当前预览无法运行游戏。请保存这个 HTML 文件，用系统浏览器打开并允许网页运行 JavaScript。</noscript><div>胖猫准备中<i></i></div></div>
 </main>
 <script>/*!
 The MIT License
@@ -1543,7 +1549,14 @@ let level=clamp(Number(progress.n)||0,0,2),W,H,ratio,view,cat,R,L,t=0,lastTime=0
 const foley=new Foley(progress.sound);
 let loaded=false;
 const frameName=n=>'第'+['一','二','三'][n]+'关 · '+LEVELS[n].name;
-const loadPic=url=>new Promise((res,rej)=>{const a=new Image();a.onload=()=>res(a);a.onerror=rej;a.src=url});
+function loadPic(url){
+ return new Promise((resolve,reject)=>{
+  const image=new Image();
+  image.onload=()=>resolve(image);
+  image.onerror=()=>reject(new Error('图片解码失败'));
+  image.src=url
+ })
+}
 const locked=()=>mode==='pause'||mode==='win'||mode==='over';
 // Both layers use the actual backing-store size as their coordinate space. A lost
 // Canvas2D state or a browser-bar resize cannot change the camera projection.
@@ -1613,11 +1626,11 @@ function hud(){
  if(mode!=='play')return;
  let o=R.target;
  let show=R.guide;
- let text=R.teach?(matchMedia('(pointer:coarse)').matches?'轻触起跳！':'点击或按空格！'):o?.arrow&&!o.gap?'跳过飞箭！':'起跳！';
+ let text=R.teach?(portable?'轻触起跳！':'点击或按空格！'):o?.arrow&&!o.gap?'跳过飞箭！':'起跳！';
  const practicePrompt=L.practice&&R.jumps===0;
  if(L.practice){
   show=practicePrompt||(R.guide&&R.jumps<3);
-  text=practicePrompt?(matchMedia('(pointer:coarse)').matches?'轻触屏幕翻滚':'点击或按空格翻滚'):'起跳！'
+  text=practicePrompt?(portable?'轻触屏幕翻滚':'点击或按空格翻滚'):'起跳！'
  }
  el.callout.classList.toggle('prompt',practicePrompt);
  el.callout.classList.toggle('is-perfect',!practicePrompt&&show&&Math.abs(R.timing)<.127);
@@ -1799,7 +1812,11 @@ async function startAll(){
  resize();bind();reset(level,true);loaded=true;el.boot.hidden=true;
  requestAnimationFrame(loop)
 }
-startAll().catch(e=>{console.error(e);el.boot.textContent='加载失败，请用浏览器重新打开。'+e.message});
+function loadFailed(e){
+ console.error(e);
+ el.boot.textContent='画面加载失败。请把完整的 HTML 保存到手机或电脑，再用浏览器打开。';
+}
+startAll().catch(loadFailed);
 
 })();
 </script>
