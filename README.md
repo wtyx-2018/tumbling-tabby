@@ -17,6 +17,6 @@
 
 ## 技术说明
 
-方块地牢由 Three.js 渲染，浏览器无法使用 WebGL 时会切换到 Canvas。胖猫结合了预渲染的虎斑猫跑步动作和逐帧处理的视频姿势。音效由 Web Audio 合成。
+方块地牢由 Three.js 渲染，浏览器无法使用 WebGL 时会切换到 Canvas。胖猫的跑步、甩尾和空翻动作由逐帧处理的视频画面组成。音效由 Web Audio 合成。
 
 Three.js 的 MIT 许可声明已随库保留在 HTML 中。
